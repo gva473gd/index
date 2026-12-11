@@ -15,7 +15,7 @@ if(!tr.ok||!tokenOK(b.token,tr.data.absenceToken))return res.json({ok:false,mess
 const t=tr.data,memberId=me.data.$id,id=createHash('sha256').update(b.trainingId+'|absence:'+memberId).digest('hex').slice(0,32),rows=path('training_absences'),old=await api(rows+'/'+id);
 if(old.status!==404&&!old.ok)throw Error('Lookup failed');
 const open=Number.isFinite(Date.parse(t.absenceUntil))&&Date.now()<=Date.parse(t.absenceUntil);
-if(action==='info')return res.json({ok:true,training:{name:t.name,date:t.date,time:t.time},open,report:old.ok?{reason:old.data.reason,fileName:old.data.fileName,reviewStatus:old.data.reviewStatus,submittedAt:old.data.submittedAt}:null});
+if(action==='info')return res.json({ok:true,training:{name:t.name,date:t.date,time:t.time,competitionDate:t.competitionDate||null,endTime:t.endTime||null},open,report:old.ok?{reason:old.data.reason,fileName:old.data.fileName,reviewStatus:old.data.reviewStatus,submittedAt:old.data.submittedAt}:null});
 if(!open)return res.json({ok:false,message:'Absence reporting is closed.'},403);
 if(old.ok&&old.data.reviewStatus!=='Pending')return res.json({ok:false,message:'Your report has already been reviewed. Contact a GVA administrator to amend it.'},409);
 const reason=typeof b.reason==='string'?b.reason.trim().slice(0,12000):'';
